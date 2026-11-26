@@ -7,14 +7,13 @@ from ...base import BaseExportService
 from ....models.TreasuryModel import TreasuryBalancesExportRequest
 from ._cells import AMOUNT_FORMAT, DATE_FORMAT, cell, header_row, iso_date, text, title_rows
 
-# History of sent bank balances: one row per account and cut, as it was sent,
-# with the peso equivalent at the rate of each cut. Written in write-only mode
-# like the transactions: a long range of two daily cuts over sixty accounts
+# History of sent bank balances: one row per account and daily cut, as it was
+# sent, with the peso equivalent at the rate of each cut. Written in write-only
+# mode like the transactions: a long range of daily cuts over sixty accounts
 # adds up to tens of thousands of rows.
 
 COLUMNS = [
     ("Fecha", 12),
-    ("Franja", 8),
     ("Sección", 30),
     ("Empresa", 30),
     ("Banco", 24),
@@ -43,7 +42,6 @@ class TreasuryBalancesExportService(BaseExportService):
         for row in data.rows:
             ws.append([
                 cell(ws, iso_date(row.cutDate), number_format=DATE_FORMAT),
-                row.slot,
                 text(ws, row.balanceGroupName),
                 text(ws, row.companyName),
                 text(ws, row.bankName),
