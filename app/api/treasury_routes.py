@@ -1,9 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
-from ..models.TreasuryModel import TreasuryBalancesExportRequest, TreasuryTransactionsExportRequest
+from ..models.TreasuryModel import (
+    TreasuryBalancesExportRequest,
+    TreasuryDailyPaymentsExportRequest,
+    TreasuryTransactionsExportRequest,
+)
 from ..security import require_api_key
 from ..services.TREASURY.xlsx.balances_export import TreasuryBalancesExportService
+from ..services.TREASURY.xlsx.daily_payments_export import TreasuryDailyPaymentsExportService
 from ..services.TREASURY.xlsx.transactions_export import TreasuryTransactionsExportService
 
 # Every treasury route carries payees, tax ids, amounts and account numbers, so
@@ -37,3 +42,13 @@ def export_treasury_balances(payload: TreasuryBalancesExportRequest):
         return _xlsx(TreasuryBalancesExportService().generate_file(payload), "saldos_tesoreria.xlsx")
     except Exception as error:
         raise HTTPException(status_code=500, detail=f"Error generando el histórico de saldos: {error}")
+
+
+@router.post("/daily-payments/export")
+def export_treasury_daily_payments(payload: TreasuryDailyPaymentsExportRequest):
+    if not payload.rows:
+        raise HTTPException(status_code=400, detail="No hay pagos del día para exportar")
+    try:
+        return _xlsx(TreasuryDailyPaymentsExportService().generate_file(payload), f"pagos_tesoreria_{payload.reportDate}.xlsx")
+    except Exception as error:
+        raise HTTPException(status_code=500, detail=f"Error generando los pagos del día de tesorería: {error}")
