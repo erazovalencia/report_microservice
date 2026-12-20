@@ -4,8 +4,11 @@ FROM python:3.9-slim
 # Establecer directorio de trabajo
 WORKDIR /app
 
-# Instalar dependencias del sistema necesarias
-RUN apt-get update && apt-get install -y \
+# Instalar dependencias del sistema necesarias.
+# Los repositorios de Debian se leen por HTTPS: por HTTP, un equipo intermedio de la red
+# puede alterar un paquete en tránsito y apt lo rechaza por hash, lo que rompe el build.
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get update && apt-get install -y \
     gcc \
     curl \
     && rm -rf /var/lib/apt/lists/*
