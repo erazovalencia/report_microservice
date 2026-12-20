@@ -51,6 +51,7 @@ MAX_BALANCE_ROWS = 50000
 
 class TreasuryBalanceRow(BaseModel):
     cutDate: str
+    slot: str
     balanceGroupName: str
     companyName: str
     bankName: str
